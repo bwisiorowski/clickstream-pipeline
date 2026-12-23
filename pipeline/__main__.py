@@ -1,18 +1,19 @@
 import argparse
 
-from pyspark.sql import SparkSession
+from .ingest import ingest
+from .spark import get_spark
 
 
-def check():
-    spark = SparkSession.builder.appName("pipeline").getOrCreate()
+def check(spark):
     print(spark.range(10).count())
-    spark.stop()
 
 
-steps = {"check": check}
+steps = {"check": check, "ingest": ingest}
 
 parser = argparse.ArgumentParser(prog="python -m pipeline")
 parser.add_argument("step", choices=steps)
 args = parser.parse_args()
 
-steps[args.step]()
+spark = get_spark()
+steps[args.step](spark)
+spark.stop()
