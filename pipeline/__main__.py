@@ -3,6 +3,7 @@ import argparse
 from .clean import clean
 from .funnel import funnel
 from .ingest import ingest
+from .run_all import run_all
 from .spark import get_spark
 from .top_products import top_products
 from .visits import visits
@@ -19,6 +20,7 @@ steps = {
     "funnel": funnel,
     "visits": visits,
     "top_products": top_products,
+    "all": run_all,
 }
 
 parser = argparse.ArgumentParser(prog="python -m pipeline")

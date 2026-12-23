@@ -1,5 +1,6 @@
 services:
   pipeline:
     build: .
+    command: python -m pipeline all
     volumes:
       - .:/app

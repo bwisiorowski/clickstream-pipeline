@@ -12,17 +12,15 @@ event_time,event_type,product_id,category_id,category_code,brand,price,user_id,u
 
 
 def test_ingest_keeps_every_event_under_its_day(tmp_path):
-    source = tmp_path / "events.csv"
-    target = tmp_path / "events"
-    source.write_text(CSV)
+    (tmp_path / "2019-Oct.csv").write_text(CSV)
 
     spark = get_spark()
-    ingest(spark, str(source), str(target))
+    ingest(spark, str(tmp_path))
 
-    days = sorted(path.name for path in target.glob("event_date=*"))
+    days = sorted(path.name for path in (tmp_path / "events").glob("event_date=*"))
     assert days == ["event_date=2019-10-01", "event_date=2019-10-02"]
 
-    rows = spark.read.parquet(str(target)).orderBy("event_time").collect()
+    rows = spark.read.parquet(str(tmp_path / "events")).orderBy("event_time").collect()
     assert [(r.product_id, str(r.event_date), r.price) for r in rows] == [
         (1, "2019-10-01", Decimal("999.90")),
         (2, "2019-10-02", Decimal("5.00")),

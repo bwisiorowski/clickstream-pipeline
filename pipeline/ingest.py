@@ -14,9 +14,13 @@ SCHEMA = """
 """
 
 
-def ingest(spark, source="data/2019-Oct.csv", target="data/events"):
+def ingest(spark, data="data"):
+    target = f"{data}/events"
     events = spark.read.csv(
-        source, schema=SCHEMA, header=True, timestampFormat="yyyy-MM-dd HH:mm:ss 'UTC'"
+        f"{data}/2019-Oct.csv",
+        schema=SCHEMA,
+        header=True,
+        timestampFormat="yyyy-MM-dd HH:mm:ss 'UTC'",
     )
     events = events.withColumn("event_date", F.to_date("event_time"))
     events.write.partitionBy("event_date").parquet(target, mode="overwrite")

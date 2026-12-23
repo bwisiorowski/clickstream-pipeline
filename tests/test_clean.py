@@ -26,11 +26,10 @@ empty id,1,12.500
 
 
 def test_clean_rejects_bad_events_with_a_reason(tmp_path):
-    source = tmp_path / "events.csv"
-    source.write_text(CSV)
+    (tmp_path / "2019-Oct.csv").write_text(CSV)
 
     spark = get_spark()
-    ingest(spark, str(source), str(tmp_path / "events"))
+    ingest(spark, str(tmp_path))
     clean(spark, str(tmp_path))
 
     valid = spark.read.parquet(str(tmp_path / "clean")).orderBy("event_time").collect()
