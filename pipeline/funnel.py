@@ -1,6 +1,6 @@
-import csv
-
 from pyspark.sql import functions as F
+
+from .spark import save_table
 
 
 def funnel(spark, data="data"):
@@ -16,11 +16,5 @@ def funnel(spark, data="data"):
         .toDF("category", "viewers", "cart_users", "buyers")
         .withColumn("conversion_percent", F.round(100 * F.try_divide("buyers", "viewers"), 2))
         .orderBy(F.desc("conversion_percent"))
-        .cache()
     )
-    table.show()
-
-    with open(f"{data}/funnel.csv", "w", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(table.columns)
-        writer.writerows(table.collect())
+    save_table(table, f"{data}/funnel.csv")

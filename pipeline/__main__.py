@@ -4,13 +4,14 @@ from .clean import clean
 from .funnel import funnel
 from .ingest import ingest
 from .spark import get_spark
+from .visits import visits
 
 
 def check(spark):
     print(spark.range(10).count())
 
 
-steps = {"check": check, "ingest": ingest, "clean": clean, "funnel": funnel}
+steps = {"check": check, "ingest": ingest, "clean": clean, "funnel": funnel, "visits": visits}
 
 parser = argparse.ArgumentParser(prog="python -m pipeline")
 parser.add_argument("step", choices=steps)
