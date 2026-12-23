@@ -15,6 +15,6 @@ def get_spark():
 def save_table(table, path):
     table.cache().show(31)
     with open(path, "w", newline="") as file:
-        writer = csv.writer(file)
+        writer = csv.writer(file, lineterminator="\n")
         writer.writerow(table.columns)
         writer.writerows(table.collect())

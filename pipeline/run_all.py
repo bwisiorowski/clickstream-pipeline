@@ -11,6 +11,7 @@ from .visits import visits
 def run_all(spark, data="data"):
     times = []
     for step in (ingest, clean, funnel, visits, top_products):
+        print(f"\n{step.__name__}:", flush=True)
         start = time.perf_counter()
         step(spark, data)
         spark.catalog.clearCache()
