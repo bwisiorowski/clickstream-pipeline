@@ -6,7 +6,7 @@ from pyspark.sql import SparkSession
 def get_spark():
     return (
         SparkSession.builder.appName("pipeline")
-        .config("spark.driver.memory", "8g")  # clean caches all events, too much for 4g
+        .config("spark.driver.memory", "4g")  # the default 1g is not enough
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.parquet.compression.codec", "zstd")
         .config("spark.sql.maxConcurrentOutputFileWriters", "4")  # avoids an extra sort before writing
