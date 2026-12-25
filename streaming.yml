@@ -1,0 +1,29 @@
+name: clickstream-streaming
+
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    attach: false  # its long log would hide the table
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    tmpfs: /tmp  # Kafka's data is here, so every start begins with an empty one
+
+  stream:
+    extends:
+      file: docker-compose.yml
+      service: pipeline
+    command: python -u -m pipeline stream
+    depends_on: [kafka]
+
+  replay:
+    extends:
+      file: docker-compose.yml
+      service: pipeline
+    command: python -u -m pipeline replay
+    depends_on: [kafka]
