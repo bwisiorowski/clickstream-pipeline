@@ -10,7 +10,7 @@ A PySpark pipeline that turns a month of clickstream data from a real online sto
 
 Events that can't be trusted, like duplicates or products with a price of zero, are set aside with a reason and counted in a data quality report.
 
-Everything runs in Docker with one command. It uses PySpark 4.3 and Python.
+Everything runs in Docker with one command. It uses PySpark 4.3 and Python. A second command [replays one day through Kafka](#streaming-with-kafka) and counts it live with Spark Structured Streaming.
 
 ## Results
 
@@ -159,6 +159,26 @@ The starting point and zstd are averages of two runs. The two starting runs took
 - Going from 3 to 6 threads helps more than going from 6 to 12, because the processor has 6 physical cores.
 - The number of shuffle partitions didn't matter. Spark merges small partitions on its own (adaptive query execution).
 - I set `spark.sql.maxConcurrentOutputFileWriters` to avoid a sort that ran out of memory in some runs. Spark normally sorts the data by day before writing one folder per day. It got through those runs, but I didn't want to rely on that. With a few files open at once it doesn't need to sort.
+
+## Streaming with Kafka
+
+There is also a small live version for one day, October 3. One container sends that day's clean events to Kafka, an hour's worth every few seconds, and another one counts views, carts and purchases per hour with Spark Structured Streaming.
+
+It reads the clean data, so run the pipeline first. Then start the stream:
+
+```bash
+docker compose -f streaming.yml up --menu=false
+```
+
+The day takes about two minutes. Every 5 seconds the updated table is printed and saved to `data/stream.csv`. After the last hour the stream keeps waiting for new events, so stop it with Ctrl+C. I added `--menu=false` because the Docker Compose menu blocked Ctrl+C on my Windows computer.
+
+I picked this day because of the [jump in cart events](#more-buyers-than-cart-users). At 18:00 they double, while views go down:
+
+| Hour (UTC) | Views | Carts | Purchases |
+|---|---:|---:|---:|
+| 17:00 | 74,980 | 639 | 780 |
+| 18:00 | 59,638 | 1,277 | 806 |
+| 19:00 | 37,718 | 842 | 516 |
 
 ## Limits of the data
 
